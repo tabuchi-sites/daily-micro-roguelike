@@ -1,0 +1,67 @@
+# https://taskfile.dev
+version: "3"
+
+silent: true
+
+tasks:
+  default:
+    desc: List all available tasks
+    cmds:
+      - task --list
+
+  setup:
+    desc: Set up project (mise tools and dependencies)
+    cmds:
+      - mise install
+      - task: install
+      - echo "✓ Setup complete! Run 'task dev' to start the game."
+
+  install:
+    desc: Install dependencies with pnpm
+    cmds:
+      - pnpm install
+
+  dev:
+    desc: Start Vite development server
+    cmds:
+      - pnpm dev
+
+  build:
+    desc: Build production bundle
+    cmds:
+      - pnpm build
+
+  preview:
+    desc: Preview production build locally
+    cmds:
+      - pnpm preview
+
+  test:
+    desc: Run unit tests with Vitest
+    cmds:
+      - pnpm test
+
+  lint:
+    desc: Run ESLint
+    cmds:
+      - pnpm lint
+
+  typecheck:
+    desc: Run TypeScript type check
+    cmds:
+      - pnpm typecheck
+
+  check:
+    desc: Run typecheck, lint, tests, and production build
+    cmds:
+      - task: typecheck
+      - task: lint
+      - task: test
+      - task: build
+      - echo "✓ All checks passed!"
+
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf dist
+      - echo "✓ Cleaned dist/"

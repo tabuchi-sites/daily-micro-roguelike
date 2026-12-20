@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-display);
+    background-color: #070913;
+    color: #f1f5f9;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+}
+
+/* Subtle cyberpunk grid background */
+.cyber-bg {
+  background-color: #070913;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
+    radial-gradient(circle at 85% 90%, rgba(244, 63, 94, 0.08), transparent 45%),
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+}
+
+.cyber-panel {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.84) 0%, rgba(9, 13, 28, 0.92) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.8) inset,
+    0 12px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+}
