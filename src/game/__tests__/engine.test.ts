@@ -6,7 +6,8 @@ import {
   resolveTurn,
 } from '../engine';
 import { createSeededRng, getDailyNumber } from '../prng';
-import { draftRelics } from '../relics';
+import { draftRelics, RELIC_POOL } from '../relics';
+import { TRANSLATIONS, type Locale } from '../i18n';
 import { buildShareText } from '../share';
 import type { Grid, RunResult, Tile } from '../types';
 
@@ -143,12 +144,31 @@ describe('Spoiler-free share summary', () => {
       ],
     };
 
-    const text = buildShareText(result);
-    expect(text).toContain('Daily Micro-Roguelike #1');
-    expect(text).toContain('4,120');
-    expect(text).toContain('x9');
-    expect(text).toContain('2:14');
-    expect(text).not.toContain('Pyroclast');
-    expect(text).not.toContain('Cross-Circuit');
+    const textEn = buildShareText(result, 'en');
+    expect(textEn).toContain('Daily Micro-Roguelike #1');
+    expect(textEn).toContain('4,120');
+    expect(textEn).toContain('x9');
+    expect(textEn).toContain('2:14');
+    expect(textEn).not.toContain('Pyroclast');
+    expect(textEn).not.toContain('Cross-Circuit');
+
+    const textPt = buildShareText(result, 'pt');
+    expect(textPt).toContain('VITÓRIA');
+    expect(textPt).toContain('Pontos:');
+
+    const textEs = buildShareText(result, 'es');
+    expect(textEs).toContain('VICTORIA');
+    expect(textEs).toContain('Tiempo:');
+  });
+
+  it('provides complete translations for all relics in EN, PT, and ES', () => {
+    const locales: Locale[] = ['en', 'pt', 'es'];
+    for (const locale of locales) {
+      for (const relic of RELIC_POOL) {
+        const entry = TRANSLATIONS[locale].relics[relic.id];
+        expect(entry.name.length).toBeGreaterThan(0);
+        expect(entry.description.length).toBeGreaterThan(0);
+      }
+    }
   });
 });

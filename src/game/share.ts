@@ -1,3 +1,4 @@
+import { TRANSLATIONS, type Locale } from './i18n';
 import type { RunResult } from './types';
 
 export function formatDuration(seconds: number): string {
@@ -11,13 +12,12 @@ export function formatDuration(seconds: number): string {
  * Generates a spoiler-free Wordle-style emoji summary for sharing.
  * Does NOT reveal relic choices or tile layouts.
  */
-export function buildShareText(result: RunResult): string {
+export function buildShareText(result: RunResult, locale: Locale = 'en'): string {
+  const t = TRANSLATIONS[locale].share;
   const header =
-    result.mode === 'daily'
-      ? `⚡ Daily Micro-Roguelike #${result.dailyNumber}`
-      : `⚡ Daily Micro-Roguelike (Practice)`;
+    result.mode === 'daily' ? t.dailyTitle(result.dailyNumber) : t.practiceTitle;
 
-  const statusBadge = result.victory ? '🏆 CLEARED' : '💀 DEFEATED';
+  const statusBadge = result.victory ? t.cleared : t.defeated;
 
   const waveLines = result.waves.map((wave) => {
     const totalPips = 5;
@@ -54,6 +54,6 @@ export function buildShareText(result: RunResult): string {
   return [
     `${header} • ${statusBadge}`,
     ...waveLines,
-    `Score: ${result.totalScore.toLocaleString()} | Max Combo: x${result.bestCombo} | Time: ${formatDuration(result.elapsedSeconds)}`,
+    `${t.score}: ${result.totalScore.toLocaleString()} | ${t.maxCombo}: x${result.bestCombo} | ${t.time}: ${formatDuration(result.elapsedSeconds)}`,
   ].join('\n');
 }

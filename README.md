@@ -10,6 +10,7 @@ Every day (`YYYY-MM-DD`) generates a deterministic 3-wave board sequence and pas
 - **3-Wave Roguelike Progression**: Clear Wave 1 (*Perimeter Breach*), Wave 2 (*Core Surge*), and Wave 3 (*Apex Protocol*) within your turn limit by hitting the target score or wiping the board for a Full Clear bonus.
 - **Seeded Relic Drafts**: Between waves, choose 1 of 3 deterministic passive relics (12 total relics such as *Pyroclast Core*, *Overclock Trigger*, *Cross-Circuit*, *Permafrost Lens*, *Thermal Shock*, and more).
 - **HTML5 Canvas VFX & Web Audio**: 60fps Canvas rendering with DPR scaling, hover target reticles, subtle screen shake, shockwaves, jagged lightning beams, glowing particles, floating damage numbers, and synthesized arcade audio.
+- **Multi-Language Support (EN / PT / ES)**: Switch instantly between English, Portuguese, and Spanish directly in the header, with automatic browser language detection and persistence.
 - **Daily Lock, Streaks & Spoiler-Free Sharing**:
   - `localStorage` tracks win history, current/best streaks, and locks today's official daily run upon completion.
   - Copy a Wordle-style spoiler-free emoji summary with one click.

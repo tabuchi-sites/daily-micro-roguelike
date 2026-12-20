@@ -24,6 +24,13 @@ import {
   resolveTurn,
 } from './game/engine';
 import {
+  SUPPORTED_LOCALES,
+  TRANSLATIONS,
+  detectInitialLocale,
+  saveLocale,
+  type Locale,
+} from './game/i18n';
+import {
   createPracticeSeed,
   getDailyNumber,
   getTodayDateKey,
@@ -52,6 +59,8 @@ const STEP_DELAY_MS = 95;
 export function App() {
   const todayKey = getTodayDateKey();
   const dailyNumber = getDailyNumber(todayKey);
+
+  const [locale, setLocale] = useState<Locale>(() => detectInitialLocale());
 
   const [stats, setStats] = useState<StoredStats>(() => {
     const loaded = loadStats();
@@ -93,6 +102,11 @@ export function App() {
       runStartRef.current = Date.now();
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    saveLocale(locale);
+  }, [locale]);
 
   const clearScheduledTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -248,7 +262,6 @@ export function App() {
       const nextWaveCombo = Math.max(waveBestCombo, resolution.maxCombo);
       const nextRunCombo = Math.max(runBestCombo, resolution.maxCombo);
 
-      // Play each chain step sequentially so the player sees and hears the cascade
       resolution.steps.forEach((step, idx) => {
         const timerId = window.setTimeout(() => {
           setGrid(step.gridSnapshot);
@@ -358,7 +371,9 @@ export function App() {
     setStats(setMutedPreference(nextMuted));
   };
 
+  const t = TRANSLATIONS[locale];
   const waveConfig = getWaveConfig(waveNumber);
+  const waveTitle = t.waves[waveNumber] ?? waveConfig.title;
   const progressPct = Math.min(100, Math.round((waveScore / waveConfig.targetScore) * 100));
   const targetMet = waveScore >= waveConfig.targetScore;
   const dailyLocked = Boolean(stats.dailyResults[todayKey]);
@@ -368,21 +383,21 @@ export function App() {
       {/* Main Centered Container */}
       <div className="flex w-full max-w-[480px] flex-col gap-3">
         {/* Top Bar */}
-        <header className="flex items-center justify-between gap-2">
+        <header className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-bold tracking-tight text-white sm:text-xl">
-                DAILY MICRO-ROGUELIKE
+                {t.appTitle}
               </h1>
             </div>
             <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-slate-400">
               {mode === 'daily' ? (
                 <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-semibold text-cyan-300">
-                  DAILY #{dailyNumber} • {todayKey}
+                  {t.dailyBadge(dailyNumber, todayKey)}
                 </span>
               ) : (
                 <span className="rounded bg-fuchsia-500/15 px-1.5 py-0.5 font-semibold text-fuchsia-300">
-                  PRACTICE MODE
+                  {t.practiceBadge}
                 </span>
               )}
               <span className="flex items-center gap-1 text-orange-300">
@@ -393,20 +408,46 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-1.5">
+            {/* Language Switcher (EN | PT | ES) */}
+            <div
+              role="group"
+              aria-label="Language"
+              className="flex items-center rounded-lg border border-slate-700/80 bg-slate-900/80 p-0.5 font-mono text-[11px]"
+            >
+              {SUPPORTED_LOCALES.map((item) => {
+                const active = locale === item.code;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    title={item.name}
+                    onClick={() => setLocale(item.code)}
+                    className={`rounded-md px-1.5 py-1 font-semibold transition ${
+                      active
+                        ? 'bg-cyan-500/20 text-cyan-300'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
             <button
               type="button"
               onClick={() => startNewRun('practice')}
-              title="Random Practice Mode"
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/80 px-2.5 py-1.5 font-mono text-xs text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-300"
+              title={t.result.practiceMode}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/80 px-2 py-1.5 font-mono text-xs text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-300"
             >
               <Shuffle className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Practice</span>
+              <span className="hidden sm:inline">{t.practiceButton}</span>
             </button>
 
             <button
               type="button"
               onClick={toggleMute}
-              aria-label={stats.muted ? 'Unmute audio' : 'Mute audio'}
+              aria-label={stats.muted ? t.unmuteLabel : t.muteLabel}
               className="rounded-lg border border-slate-700/80 bg-slate-900/80 p-1.5 text-slate-300 transition hover:border-cyan-400/60 hover:text-white"
             >
               {stats.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -415,7 +456,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setShowHelp(true)}
-              aria-label="How to play"
+              aria-label={t.helpLabel}
               className="rounded-lg border border-slate-700/80 bg-slate-900/80 p-1.5 text-slate-300 transition hover:border-cyan-400/60 hover:text-white"
             >
               <HelpCircle className="h-4 w-4" />
@@ -428,14 +469,14 @@ export function App() {
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="font-mono text-[10px] tracking-widest text-cyan-400 uppercase">
-                Wave {waveNumber}/{TOTAL_WAVES} • {waveConfig.title}
+                {t.waveLabel(waveNumber, TOTAL_WAVES, waveTitle)}
               </div>
               <div className="mt-0.5 flex items-baseline gap-2">
                 <span className="font-mono text-2xl font-bold text-white">
                   {waveScore.toLocaleString()}
                 </span>
                 <span className="font-mono text-xs text-slate-400">
-                  / {waveConfig.targetScore.toLocaleString()} pts
+                  / {waveConfig.targetScore.toLocaleString()} {t.ptsSuffix}
                 </span>
               </div>
             </div>
@@ -449,7 +490,7 @@ export function App() {
 
               <div className="text-right">
                 <div className="font-mono text-[10px] tracking-widest text-slate-400 uppercase">
-                  Turns
+                  {t.turnsLabel}
                 </div>
                 <div
                   className={`font-mono text-2xl font-bold leading-none ${
@@ -481,7 +522,7 @@ export function App() {
           {/* Sub-bar: Total Score, Timer, or Early Advance Button */}
           <div className="mt-2.5 flex items-center justify-between font-mono text-[11px] text-slate-400">
             <span>
-              Run Score:{' '}
+              {t.runScoreLabel}{' '}
               <strong className="text-slate-200">
                 {(totalScore + waveScore).toLocaleString()}
               </strong>
@@ -501,11 +542,13 @@ export function App() {
                 }
                 className="flex items-center gap-1 rounded-md bg-emerald-500/20 px-2 py-0.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/40 transition hover:bg-emerald-500/30"
               >
-                Target Met • Next Wave
+                {t.targetMetNextWave}
                 <ArrowRight className="h-3 w-3" />
               </button>
             ) : (
-              <span>Time: {formatDuration(elapsedSeconds)}</span>
+              <span>
+                {t.timeLabel} {formatDuration(elapsedSeconds)}
+              </span>
             )}
           </div>
 
@@ -514,10 +557,11 @@ export function App() {
             <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-2.5">
               {relics.map((id) => {
                 const relic = getRelicById(id);
+                const relicCopy = t.relics[id];
                 return (
                   <span
                     key={id}
-                    title={relic.description}
+                    title={relicCopy.description}
                     className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold"
                     style={{
                       color: relic.accent,
@@ -526,7 +570,7 @@ export function App() {
                     }}
                   >
                     <Sparkles className="h-2.5 w-2.5" />
-                    {relic.name}
+                    {relicCopy.name}
                   </span>
                 );
               })}
@@ -541,6 +585,7 @@ export function App() {
           disabled={phase !== 'playing'}
           activeStep={activeStep}
           stepTriggerId={stepTriggerId}
+          chainLabel={t.chainCallout}
           onTileClick={handleTileClick}
         />
 
@@ -548,19 +593,19 @@ export function App() {
         <footer className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-800/80 bg-slate-900/60 p-2 font-mono text-[10px] text-slate-300">
           <div className="flex items-center justify-center gap-1">
             <Flame className="h-3.5 w-3.5 text-orange-400" />
-            <span>3x3 Blast</span>
+            <span>{t.legend.fire}</span>
           </div>
           <div className="flex items-center justify-center gap-1">
             <Snowflake className="h-3.5 w-3.5 text-sky-400" />
-            <span>2x Freeze</span>
+            <span>{t.legend.ice}</span>
           </div>
           <div className="flex items-center justify-center gap-1">
             <Zap className="h-3.5 w-3.5 text-yellow-400" />
-            <span>Full Row</span>
+            <span>{t.legend.lightning}</span>
           </div>
           <div className="flex items-center justify-center gap-1">
             <Shield className="h-3.5 w-3.5 text-slate-300" />
-            <span>+Pts Core</span>
+            <span>{t.legend.neutral}</span>
           </div>
         </footer>
       </div>
@@ -568,6 +613,7 @@ export function App() {
       {/* Relic Draft Modal between Waves */}
       {phase === 'relic_draft' && completedWaves.length > 0 && (
         <RelicDraftModal
+          locale={locale}
           completedWave={completedWaves[completedWaves.length - 1]}
           choices={draftChoices}
           onSelect={handleSelectRelic}
@@ -577,6 +623,7 @@ export function App() {
       {/* Victory / Defeat / Locked Daily Result Modal */}
       {(phase === 'victory' || phase === 'defeat') && runResult && (
         <ResultModal
+          locale={locale}
           result={runResult}
           stats={stats}
           dailyLocked={dailyLocked}
@@ -586,7 +633,7 @@ export function App() {
       )}
 
       {/* Help Modal */}
-      {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
+      {showHelp && <HelpModal locale={locale} onClose={() => setShowHelp(false)} />}
     </div>
   );
 }

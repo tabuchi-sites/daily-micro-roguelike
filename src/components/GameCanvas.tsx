@@ -59,6 +59,7 @@ interface GameCanvasProps {
   disabled: boolean;
   activeStep: ChainStep | null;
   stepTriggerId: number;
+  chainLabel: string;
   onTileClick: (row: number, col: number) => void;
 }
 
@@ -208,6 +209,7 @@ export function GameCanvas({
   disabled,
   activeStep,
   stepTriggerId,
+  chainLabel,
   onTileClick,
 }: GameCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -362,14 +364,14 @@ export function GameCanvas({
         x: origin.x,
         y: origin.y - cellSize * 0.42,
         vy: -42,
-        text: `x${activeStep.comboCount} CHAIN`,
+        text: `x${activeStep.comboCount} ${chainLabel}`,
         color: '#22d3ee',
         scale: 1.12,
         life: 0.72,
         maxLife: 0.72,
       });
     }
-  }, [activeStep, stepTriggerId]);
+  }, [activeStep, stepTriggerId, chainLabel]);
 
   // ResizeObserver + Main 60fps Canvas Render Loop
   useEffect(() => {

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Flame, RotateCcw, Shuffle, Trophy, Skull, Clock } from 'lucide-react';
+import { TRANSLATIONS, type Locale } from '../game/i18n';
 import { getTimeUntilNextDaily } from '../game/prng';
 import { buildShareText, formatDuration } from '../game/share';
 import type { RunResult, StoredStats } from '../game/types';
 
 interface ResultModalProps {
+  locale: Locale;
   result: RunResult;
   stats: StoredStats;
   dailyLocked: boolean;
@@ -13,6 +15,7 @@ interface ResultModalProps {
 }
 
 export function ResultModal({
+  locale,
   result,
   stats,
   dailyLocked,
@@ -29,7 +32,8 @@ export function ResultModal({
     return () => window.clearInterval(id);
   }, []);
 
-  const shareText = buildShareText(result);
+  const t = TRANSLATIONS[locale].result;
+  const shareText = buildShareText(result, locale);
 
   const handleCopy = async () => {
     try {
@@ -37,7 +41,6 @@ export function ResultModal({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Fallback textarea copy
       const ta = document.createElement('textarea');
       ta.value = shareText;
       document.body.appendChild(ta);
@@ -67,11 +70,11 @@ export function ResultModal({
             <div>
               <p className="font-mono text-xs tracking-widest text-cyan-400 uppercase">
                 {result.mode === 'daily'
-                  ? `Official Daily #${result.dailyNumber} • ${result.dateKey}`
-                  : 'Random Practice Run'}
+                  ? t.officialDailyHeader(result.dailyNumber, result.dateKey)
+                  : t.practiceHeader}
               </p>
               <h2 className="text-2xl font-bold text-white">
-                {result.victory ? 'Protocol Cleared' : 'System Overload'}
+                {result.victory ? t.victoryTitle : t.defeatTitle}
               </h2>
             </div>
           </div>
@@ -81,7 +84,7 @@ export function ResultModal({
         <div className="mt-4 grid grid-cols-3 gap-2.5">
           <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-center">
             <div className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-              Final Score
+              {t.finalScore}
             </div>
             <div className="mt-1 font-mono text-lg font-bold text-cyan-300">
               {result.totalScore.toLocaleString()}
@@ -89,7 +92,7 @@ export function ResultModal({
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-center">
             <div className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-              Best Combo
+              {t.bestCombo}
             </div>
             <div className="mt-1 font-mono text-lg font-bold text-amber-300">
               x{result.bestCombo}
@@ -97,7 +100,7 @@ export function ResultModal({
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-center">
             <div className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-              Time
+              {t.time}
             </div>
             <div className="mt-1 font-mono text-lg font-bold text-slate-100">
               {formatDuration(result.elapsedSeconds)}
@@ -114,12 +117,12 @@ export function ResultModal({
         <div className="mt-3.5 flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-900/50 px-3.5 py-2.5 font-mono text-xs text-slate-300">
           <span className="flex items-center gap-1.5">
             <Flame className="h-4 w-4 text-orange-400" />
-            Streak: <strong className="text-white">{stats.currentStreak}</strong> (Best{' '}
+            {t.streak} <strong className="text-white">{stats.currentStreak}</strong> ({t.best}{' '}
             {stats.bestStreak})
           </span>
           <span className="flex items-center gap-1.5 text-slate-400">
             <Clock className="h-3.5 w-3.5 text-cyan-400" />
-            Next: <strong className="text-slate-200">{countdown}</strong>
+            {t.next} <strong className="text-slate-200">{countdown}</strong>
           </span>
         </div>
 
@@ -133,12 +136,12 @@ export function ResultModal({
             {copied ? (
               <>
                 <Check className="h-4 w-4" />
-                Copied to Clipboard!
+                {t.copied}
               </>
             ) : (
               <>
                 <Copy className="h-4 w-4" />
-                Share Result
+                {t.shareResult}
               </>
             )}
           </button>
@@ -149,7 +152,7 @@ export function ResultModal({
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-cyan-400/60 hover:bg-slate-800 active:scale-[0.99]"
           >
             <Shuffle className="h-4 w-4 text-cyan-400" />
-            Random Practice Mode
+            {t.practiceMode}
           </button>
 
           {!dailyLocked && result.mode === 'practice' && onStartDaily && (
@@ -159,7 +162,7 @@ export function ResultModal({
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
             >
               <RotateCcw className="h-4 w-4" />
-              Play Today&apos;s Official Daily
+              {t.playOfficialDaily}
             </button>
           )}
         </div>
