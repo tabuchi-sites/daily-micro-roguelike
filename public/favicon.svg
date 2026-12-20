@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#070913" />
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#f97316" />
+    </linearGradient>
+    <linearGradient id="bolt" x1="20" y1="10" x2="44" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#fb923c" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded dark obsidian tile -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="url(#rim)" stroke-width="2.5" />
+
+  <!-- Subtle 3x3 tactical micro-grid nodes -->
+  <g opacity="0.28">
+    <rect x="12" y="12" width="10" height="10" rx="2.5" fill="#fb923c" />
+    <rect x="27" y="12" width="10" height="10" rx="2.5" fill="#38bdf8" />
+    <rect x="42" y="12" width="10" height="10" rx="2.5" fill="#facc15" />
+
+    <rect x="12" y="27" width="10" height="10" rx="2.5" fill="#38bdf8" />
+    <rect x="27" y="27" width="10" height="10" rx="2.5" fill="#22d3ee" />
+    <rect x="42" y="27" width="10" height="10" rx="2.5" fill="#fb923c" />
+
+    <rect x="12" y="42" width="10" height="10" rx="2.5" fill="#facc15" />
+    <rect x="27" y="42" width="10" height="10" rx="2.5" fill="#fb923c" />
+    <rect x="42" y="42" width="10" height="10" rx="2.5" fill="#38bdf8" />
+  </g>
+
+  <!-- Chain-reaction shockwave ring -->
+  <circle cx="32" cy="32" r="20" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3" />
+
+  <!-- Glowing central lightning bolt -->
+  <path
+    d="M36.5 11L18.5 34.5H31L27.5 53L45.5 29.5H33L36.5 11Z"
+    fill="url(#bolt)"
+    stroke="#ffffff"
+    stroke-opacity="0.7"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+    filter="url(#glow)"
+  />
+</svg>
